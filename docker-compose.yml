@@ -1,0 +1,38 @@
+services:
+  stt-service:
+    build: ./stt-api
+    image: pm-stt-api:1.0.0
+    container_name: pm_stt_api
+    environment:
+      PYTHONUNBUFFERED: 1
+    ports:
+      - 8000:80
+    volumes:
+      - ./stt-api/model:/app/model
+      - ./stt-api/main.py:/app/main.py
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+
+  tts-service-v2:
+    build: ./tts-api
+    image: pm-tts-api:1.0.0
+    container_name: pm_tts_api      
+    user: "1000:1000"
+    environment:
+      - PYTHONUNBUFFERED=1
+      - PULSE_SERVER=unix:/mnt/wslg/PulseServer
+      - PULSE_COOKIE=/mnt/wslg/PulseCookie
+    ports:
+      - 8001:80
+    volumes:
+      - ./tts-api/model:/app/model
+      - ./tts-api/output:/app/output
+      - ./tts-api/main.py:/app/main.py
+      - /mnt/wslg/:/mnt/wslg/
+    group_add:
+      - audio
